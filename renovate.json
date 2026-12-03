@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>Altinn/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Storage 6.8.3 needs System.Memory.Data 10.x in the Functions host, which ships first in host 4.1056. Lift once every environment runs host 4.1056 or later.",
+      "matchPackageNames": ["Microsoft.Azure.Functions.Worker.Extensions.Storage"],
+      "allowedVersions": "<6.8.3"
+    }
   ]
 }
