@@ -12,7 +12,7 @@ These instructions will get you a copy of the filescan component up and running 
 
 ### Prerequisites
 
-1. [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+1. [.NET 11.0 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), and the [.NET 10.0 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) for the Functions app and its tests
 2. Newest [Git](https://git-scm.com/downloads)
 3. A code editor - we like [Visual Studio Code](https://code.visualstudio.com/download)
    - Install [Azure Functions extension](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-azurefunctions). You can also install the [Azure Tools extension pack](https://marketplace.visualstudio.com/items?itemName=ms-vscode.vscode-node-azure-pack), which is recommended for working with Azure resources.
