@@ -34,8 +34,9 @@ public class StorageClientTests
     public async Task GetBlobToScan_Pending_DownloadsBlobThroughReadUrlWithoutCredential()
     {
         // Arrange
+        string expiresAt = DateTimeOffset.UtcNow.AddMinutes(5).ToString("O");
         StubHandler storage = new(_ =>
-            Json($$"""{"status":"pending","readUrl":"{{_readUrl}}","expiresAt":"2026-11-12T10:05:00+00:00"}""")
+            Json($$"""{"status":"pending","readUrl":"{{_readUrl}}","expiresAt":"{{expiresAt}}"}""")
         );
         StubHandler blobs = new(_ => Blob(HttpStatusCode.OK));
         StorageClient sut = SetupTestService(storage, blobs, "file-scan-token");
@@ -62,6 +63,32 @@ public class StorageClientTests
         Assert.Equal(new Uri(_readUrl), blobRequest.RequestUri);
         Assert.Null(blobRequest.Headers.Authorization);
         Assert.False(blobRequest.Headers.Contains("PlatformAccessToken"));
+    }
+
+    /// <summary>
+    /// Scenario: Storage issues a read URL that has already expired.
+    /// Expected result: This is an error, so the retry asks Storage for a fresh URL without a doomed download.
+    /// Success criteria: A PlatformHttpException is thrown and nothing is downloaded.
+    /// </summary>
+    [Fact]
+    public async Task GetBlobToScan_ExpiredReadUrl_ThrowsWithoutDownload()
+    {
+        // Arrange
+        string expiresAt = DateTimeOffset.UtcNow.AddSeconds(-1).ToString("O");
+        StubHandler blobs = new(_ => Blob(HttpStatusCode.OK));
+        StorageClient sut = SetupTestService(
+            new StubHandler(_ =>
+                Json($$"""{"status":"pending","readUrl":"{{_readUrl}}","expiresAt":"{{expiresAt}}"}""")
+            ),
+            blobs
+        );
+
+        // Act
+        Task Act() => sut.GetBlobToScan("1337/instance", "element", "version");
+
+        // Assert
+        await Assert.ThrowsAsync<PlatformHttpException>(Act);
+        Assert.Empty(blobs.Requests);
     }
 
     /// <summary>

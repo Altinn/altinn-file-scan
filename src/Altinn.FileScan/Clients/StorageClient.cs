@@ -113,8 +113,18 @@ public class StorageClient : IStorageClient
             );
         }
 
-        // The read URL needs no credential of ours, and works for any storage provider: one plain GET gives both
-        // the content and Last-Modified, since a signed URL may grant GET only.
+        // Fail early when the URL has already expired: the download would be refused anyway, and the retry
+        // asks Storage for a fresh URL.
+        if (target.ExpiresAt is { } expiresAt && expiresAt <= DateTimeOffset.UtcNow)
+        {
+            throw new PlatformHttpException(
+                response,
+                $"Storage returned a read URL that expired at {expiresAt:O}, so the blob can't be downloaded."
+            );
+        }
+
+        // The read URL needs no credential of ours, and works for any storage provider: one plain GET gives
+        // the content, since a signed URL may grant GET only.
         HttpResponseMessage blobResponse = await _httpClientFactory
             .CreateClient(BlobDownloadHttpClientName)
             .GetAsync(target.ReadUrl, HttpCompletionOption.ResponseHeadersRead);
