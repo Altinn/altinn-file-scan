@@ -1,6 +1,6 @@
 <Project>
   <ItemGroup>
-    <PackageReference Include="CSharpier.MsBuild" Version="1.4.2">
+    <PackageReference Include="CSharpier.MsBuild" Version="1.4.3">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
